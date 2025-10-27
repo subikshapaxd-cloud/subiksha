@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Weather Dashboard</title>
+  <style>
+    body {
+      background: #fafbfc;
+      font-family: Arial, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 32px 38px;
+      border-radius: 8px;
+      min-width: 370px;
+      max-width: 400px;
+      text-align: center;
+    }
+    .card h2 {
+      margin-bottom: 18px;
+      font-size: 1.4em;
+      letter-spacing: 0.5px;
+    }
+    .input-row {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .input-row input {
+      flex: 2;
+      padding: 8px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 1em;
+    }
+    .btn {
+      flex: 1;
+      background: #207ee6;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 0;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #1c6bbd;
+    }
+    .weather-box {
+      border-top: 1px solid #eee;
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+    .weather-detail {
+      font-size: 1.1em;
+      margin: 7px 0;
+    }
+    .icon {
+      width: 54px;
+      height: 54px;
+      display: block;
+      margin: 0 auto 10px auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Live Weather Lookup</h2>
+    <div class="input-row">
+      <input id="cityInput" type="text" placeholder="Enter city name" />
+      <button class="btn" id="searchBtn">Search</button>
+    </div>
+    <div id="weather-info" class="weather-box" style="display:none;">
+      <img id="weather-icon" class="icon" src="" alt="Weather Icon" />
+      <div class="weather-detail" id="city-name"></div>
+      <div class="weather-detail" id="temperature"></div>
+      <div class="weather-detail" id="description"></div>
+      <div class="weather-detail" id="wind-speed"></div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = 'YOUR_API_KEY'; // Replace with your OpenWeatherMap API key
+    const apiUrl = 'https://api.openweathermap.org/data/2.5/weather';
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const city = document.getElementById('cityInput').value;
+      fetchWeather(city);
+    });
+
+    async function fetchWeather(city) {
+      const url = `${apiUrl}?q=${city}&appid=${apiKey}&units=metric`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (response.ok) {
+          displayWeather(data);
+        } else {
+          alert('City not found. Please try again.');
+        }
+      } catch (error) {
+        alert('Error fetching weather data.');
+      }
+    }
+
+    function displayWeather(data) {
+      document.getElementById('weather-info').style.display = 'block';
+      document.getElementById('city-name').textContent = data.name;
+      document.getElementById('temperature').textContent = `${data.main.temp}°C`;
+      document.getElementById('description').textContent = data.weather[0].description;
+      document.getElementById('wind-speed').textContent = `Wind Speed: ${data.wind.speed} m/s`;
+      document.getElementById('weather-icon').src =
+        `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    }
+  </script>
+</body>
+</html>
